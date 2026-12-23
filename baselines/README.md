@@ -1,5 +1,12 @@
 # Four-modality survival baselines
 
+For **MUST, PS³, LD-CVAE, SurvAgent, CCL, MCAT, SurvPath and DisPro**, see
+[the eight-method comparison](COMPARISON.md). Its entry point is
+`python -m baselines.compare`. It supports the naturally available inputs
+without requiring V8.3 weights and can also reuse the saved mask assignments.
+
+## Original missing-modality runner
+
 Run from the repository root after [fixed and random mask evaluation](../EVALUATION.md)
 of the full model. Use the same training YAML, five saved splits and checkpoints.
 The runner reads the fold audit and mask assignments from the evaluation directory.
