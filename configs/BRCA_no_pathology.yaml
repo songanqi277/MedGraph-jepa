@@ -1,0 +1,101 @@
+# MedGraph-jepa distribution with portable paths and ALIGN as the default stage.
+MoE:
+  drop: 0.1
+  hidden_size: 1024
+  k: 2
+  num_experts: 8
+data:
+  align_batch_size: 8
+  csv_path: data/v8_3_tcga_20261020/BRCA/cohort.csv
+  mutation_graph_root: data/TCGA/TCGA_mutation/BRCA_mutation_ppi_graph_v8_3_alphagenome_mechanism_os_20261020
+  num_workers: 0
+  path_local_graph_dir: data/TCGA/TCGA_SVS/ALL_patch_graph_v1
+  path_pt_path: data/TCGA/TCGA_SVS/TCGA_TITAN_first_slice_dict.pt
+  pin_mem: true
+  prognosis_batch_size: 8
+  text_pt_path: data/TCGA/TCGA_phenotype/TCGA_data_clinical_patient_prompt.pt
+  tran_local_graph_dir: data/TCGA/TCGA_transcriptome/BRCA_pathway_graph_v8_3_os_20261020
+  tran_pt_path: data/TCGA/TCGA_transcriptome/TCGA-BRCA.pt
+eval:
+  val_spilit: 0.2
+external_knowledge_path: data/external_knowledge/pancancer_civic_pubmed_v6.pt
+graph_jepa:
+  ema_momentum: 0.996
+  graph_dropout: 0.05
+  graph_layers: 2
+  loss_weight: 1.0
+  mask_ratio: 0.2
+  target_node_ids:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  text_gradient_checkpointing: true
+  variance_target: 1.0
+  variance_weight: 0.05
+  enabled: true
+logging:
+  folder: outputs/logs
+  write_tag: BRCA_no_pathology
+meta:
+  use_bfloat16: true
+modality_drop_prob: 0.2
+models:
+  mutation_feature_dim: 20
+  mutation_num_genes: 128
+  path_dim: 768
+  prognosis_backbone_lr_scale: 0.05
+  prognosis_branch_drop: 0.02
+  prognosis_detach_backbone: false
+  prognosis_head_dropout: 0.05
+  prognosis_trainable_prefixes:
+  - fusion_
+  - fusion_layer_0
+  - fusion_layer_1
+  - global_cls_token
+  - scale_
+  - norm_joint
+  text_encoder_name: models/medgemma-1.5-4b-it
+  tran_dim: 643
+  use_path_local: false
+  use_tran_local: true
+  ablate_pathology: true
+  ablate_transcriptome: false
+num_folds: 5
+optimization:
+  align:
+    final_lr: 1.0e-05
+    grad_accum_steps: 4
+    lr: 5.0e-05
+    start_lr: 1.0e-05
+  align_epochs: 120
+  ipe_scale: 1.0
+  patience: 18
+  prognosis:
+    final_lr: 1.0e-06
+    grad_accum_steps: 4
+    lr: 2.0e-05
+    start_lr: 1.0e-06
+  prognosis_epochs: 120
+  t2i_final_weight_decay: 0.05
+  t2i_warmup: 0.1
+  t2i_weight_decay: 0.05
+orthogonal:
+  encoder_activity_weight: 0.01
+  encoder_std_floor: 0.2
+  factor_activity_weight: 0.01
+  factor_std_floor: 0.2
+  num_factors: 4
+  num_reflections: 16
+  prediction_weight: 1.0
+  predictor_hidden: 512
+  enabled: true
+output_path: outputs/training
+prognosis_modality_drop_prob: 0.05
+run_name: BRCA_no_pathology
+seed: 43
+task_mode: align
+tb:
+  log_dir: outputs/tensorboard

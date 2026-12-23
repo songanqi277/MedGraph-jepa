@@ -1,0 +1,97 @@
+# MedGraph-jepa distribution with portable paths and ALIGN as the default stage.
+output_path: outputs/training
+seed: 43
+num_folds: 5
+task_mode: align
+run_name: KIRP_full
+external_knowledge_path: data/external_knowledge/pancancer_civic_pubmed_v6.pt
+modality_drop_prob: 0.20
+prognosis_modality_drop_prob: 0.05
+meta:
+  use_bfloat16: true
+data:
+  num_workers: 0
+  pin_mem: true
+  csv_path: data/v8_3_kirp_patient_grouped_20261026/KIRP/cohort.csv
+  path_pt_path: data/TCGA/TCGA_SVS/TCGA_TITAN_first_slice_dict.pt
+  text_pt_path: data/TCGA/TCGA_phenotype/TCGA_data_clinical_patient_prompt.pt
+  tran_pt_path: data/TCGA/TCGA_transcriptome/TCGA-KIRP.pt
+  mutation_graph_root: data/TCGA/TCGA_mutation/KIRP_mutation_ppi_graph_v8_3_alphagenome_mechanism_patient_grouped_20261026
+  path_local_graph_dir: data/TCGA/TCGA_SVS/ALL_patch_graph_v1
+  tran_local_graph_dir: data/TCGA/TCGA_transcriptome/KIRP_pathway_graph_patient_grouped_20261026
+  align_batch_size: 8
+  prognosis_batch_size: 16
+eval:
+  val_spilit: 0.2
+models:
+  text_encoder_name: models/medgemma-1.5-4b-it
+  path_dim: 768
+  tran_dim: 643
+  mutation_feature_dim: 16
+  mutation_num_genes: 128
+  use_path_local: true
+  use_tran_local: true
+  prognosis_detach_backbone: false
+  prognosis_head_dropout: 0.15
+  prognosis_branch_drop: 0.10
+  prognosis_backbone_lr_scale: 0.10
+  prognosis_trainable_prefixes:
+    - fusion_
+    - fusion_layer_0
+    - fusion_layer_1
+    - global_cls_token
+    - scale_
+    - norm_joint
+MoE:
+  num_experts: 8
+  k: 2
+  drop: 0.1
+  hidden_size: 1024
+optimization:
+  align_epochs: 120
+  prognosis_epochs: 120
+  patience: 25
+  t2i_weight_decay: 0.05
+  t2i_final_weight_decay: 0.05
+  t2i_warmup: 0.1
+  ipe_scale: 1.0
+  align:
+    start_lr: 1.0e-05
+    lr: 5.0e-05
+    final_lr: 1.0e-05
+    grad_accum_steps: 2
+  prognosis:
+    start_lr: 1.0e-06
+    lr: 3.0e-05
+    final_lr: 1.0e-06
+    grad_accum_steps: 1
+logging:
+  folder: outputs/logs
+  write_tag: KIRP_full
+tb:
+  log_dir: outputs/tensorboard
+orthogonal:
+  num_factors: 4
+  num_reflections: 16
+  predictor_hidden: 512
+  prediction_weight: 1.0
+  factor_activity_weight: 0.01
+  encoder_activity_weight: 0.01
+  factor_std_floor: 0.2
+  encoder_std_floor: 0.2
+graph_jepa:
+  target_node_ids:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  graph_layers: 2
+  graph_dropout: 0.05
+  mask_ratio: 0.20
+  loss_weight: 1.0
+  ema_momentum: 0.996
+  variance_weight: 0.05
+  variance_target: 1.0
+  text_gradient_checkpointing: true

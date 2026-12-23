@@ -1,0 +1,89 @@
+# MedGraph-jepa distribution with portable paths and ALIGN as the default stage.
+MoE:
+  drop: 0.1
+  hidden_size: 1024
+  k: 2
+  num_experts: 8
+data:
+  align_batch_size: 8
+  csv_path: data/TCGA/TCGA_phenotype/STAD_OS_dataset.csv
+  mutation_graph_root: data/TCGA/TCGA_mutation/STAD_mutation_ppi_graph_v8_3_alphagenome_mechanism_os338
+  num_workers: 0
+  path_local_graph_dir: data/TCGA/TCGA_SVS/STAD_patch_graph_v1
+  path_pt_path: data/TCGA/TCGA_SVS/TCGA_TITAN_first_slice_dict.pt
+  pin_mem: true
+  prognosis_batch_size: 8
+  text_pt_path: data/TCGA/TCGA_phenotype/TCGA_data_clinical_patient_prompt.pt
+  tran_local_graph_dir: data/TCGA/TCGA_transcriptome/STAD_pathway_graph_v3_1
+  tran_pt_path: data/TCGA/TCGA_transcriptome/TCGA-STAD.pt
+eval:
+  val_spilit: 0.2
+external_knowledge_path: data/external_knowledge/stad_civic_pubmed_v6.pt
+graph_jepa:
+  ema_momentum: 0.996
+  graph_dropout: 0.1
+  graph_layers: 2
+  loss_weight: 1.0
+  mask_ratio: 0.35
+  target_node_ids:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  variance_target: 1.0
+  variance_weight: 0.05
+  enabled: true
+logging:
+  folder: outputs/logs
+  write_tag: STAD_no_pathology
+meta:
+  use_bfloat16: true
+modality_drop_prob: 0.05
+models:
+  mutation_feature_dim: 20
+  mutation_num_genes: 128
+  path_dim: 768
+  text_encoder_name: models/medgemma-1.5-4b-it
+  tran_dim: 643
+  use_path_local: false
+  use_tran_local: true
+  ablate_pathology: true
+  ablate_transcriptome: false
+num_folds: 5
+optimization:
+  align:
+    final_lr: 1.0e-05
+    grad_accum_steps: 1
+    lr: 0.0001
+    start_lr: 1.0e-05
+  align_epochs: 100
+  ipe_scale: 1.0
+  patience: 20
+  prognosis:
+    final_lr: 1.0e-06
+    grad_accum_steps: 1
+    lr: 8.0e-05
+    start_lr: 1.0e-06
+  prognosis_epochs: 100
+  t2i_final_weight_decay: 0.05
+  t2i_warmup: 0.1
+  t2i_weight_decay: 0.05
+orthogonal:
+  encoder_activity_weight: 0.01
+  encoder_std_floor: 0.2
+  factor_activity_weight: 0.01
+  factor_std_floor: 0.2
+  num_factors: 4
+  num_reflections: 16
+  prediction_weight: 1.0
+  predictor_hidden: 512
+  enabled: true
+output_path: outputs/training
+prognosis_modality_drop_prob: 0.05
+run_name: STAD_no_pathology
+seed: 43
+task_mode: align
+tb:
+  log_dir: outputs/tensorboard
