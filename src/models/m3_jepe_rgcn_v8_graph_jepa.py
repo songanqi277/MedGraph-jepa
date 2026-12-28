@@ -135,6 +135,8 @@ class SevenNodePatientGraph(nn.Module):
         if node_available.shape != sequence.shape[:2]:
             raise ValueError("node_available must match the parent compatibility sequence")
 
+        # V8.3 uses four modality vectors and two local graph summaries.
+        # Slots 13 and 14 hold pooled patch and pathway features, respectively.
         real_nodes = sequence[:, 9:15, :]
         real_available = node_available[:, 9:15].to(device=sequence.device, dtype=torch.bool)
         if self.learn_patient_seed:
@@ -379,6 +381,8 @@ class OncoJEPA(V71OncoJEPA):
         ids = self.graph_jepa_legacy_node_ids.to(x.device)
         mask = self._graph_jepa_mask.index_select(1, ids)
         tokens = self.graph_mask_tokens.to(dtype=x.dtype).unsqueeze(0).expand(x.size(0), -1, -1)
+        # The teacher encodes x before this mask. The student keeps the graph
+        # and receives a learned token at each selected semantic node.
         masked_x = x.clone()
         old = x.index_select(1, ids)
         masked_x[:, ids, :] = torch.where(mask.unsqueeze(-1), tokens, old)
@@ -404,6 +408,9 @@ class OncoJEPA(V71OncoJEPA):
         ids = self.graph_jepa_legacy_node_ids.to(reference.device)
         masked = self._graph_jepa_mask.index_select(1, ids)
         available = self._graph_jepa_available.index_select(1, ids)
+        # V8.3 scores only available semantic nodes masked in the student.
+        # The manuscript's shared-node loss instead matches individual nodes
+        # by identity and scores those still visible in both views (Omega).
         valid = masked & available
         self.last_graph_jepa_masked_nodes = int(valid.sum().detach().cpu())
         if not valid.any():
